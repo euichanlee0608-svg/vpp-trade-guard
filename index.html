@@ -17,9 +17,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233E6A4C'/><text x='16' y='22' font-size='13' font-family='Georgia,serif' font-weight='700' fill='%23F4F1E6' text-anchor='middle'>VG</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div class="app" id="app" data-tab="try">
@@ -29,9 +29,10 @@
     <div class="langtog"><button type="button" data-lang="ko" lang="ko">KO</button><button type="button" data-lang="en" lang="en">EN</button></div>
   </header>
 
-  <div class="view" id="view">
+  <div class="view wait3d" id="view">
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="over" id="over"></div>
+    <p class="legend"><span class="lg" data-k="l_g">남는 돈</span><span class="lx" data-k="l_x">100%보다 더 남는 돈</span><span class="lr" data-k="l_r">고장 비용</span><span data-k="l_u">한 칸 10만원</span></p>
     <p class="nogl" id="nogl" data-k="nogl" hidden>3D 화면을 열지 못했습니다. 계산은 그대로 동작합니다.</p>
   </div>
 
@@ -41,19 +42,28 @@
       <p data-k="try_p">고장 위험까지 계산하는 제주 가상발전소 입찰 시스템</p>
     </div>
     <div class="bd">
+      <div class="sits" role="group" data-al="pick"></div>
+      <p class="cond" id="cond"></p>
       <p class="cap" id="cap" aria-live="polite"></p>
-      <dl class="sum">
-        <div class="g"><dt data-k="s_g">판매 수익</dt><dd id="o_g"></dd></div>
-        <div class="r"><dt data-k="s_r">예상 고장 비용</dt><dd id="o_r"></dd></div>
-        <div class="n"><dt data-k="s_n">남는 돈</dt><dd id="o_n"></dd></div>
-      </dl>
-      <div class="sl"><label for="s_p0" data-k="sl_p0">기준 고장확률</label><input type="range" id="s_p0" min="1" max="60" step="0.1" value="4.1"><output id="v_p0"></output></div>
-      <div class="sl"><label for="s_smp" data-k="sl_smp">전력 가격</label><input type="range" id="s_smp" min="50" max="250" step="1" value="142"><output id="v_smp"></output></div>
-      <div class="sl"><label for="s_temp" data-k="sl_temp">바깥 기온</label><input type="range" id="s_temp" min="15" max="45" step="0.1" value="31.4"><output id="v_temp"></output></div>
+      <div class="swap">
+        <table class="sum" id="sum">
+          <thead><tr><td></td><th scope="col" data-k="c_full">늘 100%</th><th scope="col" id="c_b"></th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-k="s_g">판매 수익</th><td id="g_a"></td><td id="g_b"></td></tr>
+            <tr class="r"><th scope="row" data-k="s_r">예상 고장 비용</th><td id="r_a"></td><td id="r_b"></td></tr>
+            <tr class="n"><th scope="row" data-k="s_n">남는 돈</th><td id="n_a"></td><td id="n_b"></td></tr>
+          </tbody>
+        </table>
+        <div class="sliders" id="sliders">
+          <div class="sl"><label for="s_p0" data-k="sl_p0">기준 고장확률</label><input type="range" id="s_p0" min="1" max="60" step="0.1" value="24"><output id="v_p0"></output></div>
+          <div class="sl"><label for="s_smp" data-k="sl_smp">전력 가격</label><input type="range" id="s_smp" min="50" max="250" step="0.01" value="156.99"><output id="v_smp"></output></div>
+          <div class="sl"><label for="s_temp" data-k="sl_temp">바깥 기온</label><input type="range" id="s_temp" min="15" max="45" step="0.1" value="29"><output id="v_temp"></output></div>
+        </div>
+      </div>
       <div class="links">
-        <button type="button" id="b_why" data-k="b_why">왜 필요했나</button>
+        <button type="button" id="b_tune" aria-controls="sliders" aria-expanded="false"></button>
         <button type="button" id="b_eq" data-k="b_eq">계산식 보기</button>
-        <button type="button" id="b_play" data-k="b_play">데모 다시 보기</button>
+        <button type="button" id="b_why" data-k="b_why">왜 필요했나</button>
       </div>
     </div>
   </section>
@@ -61,11 +71,11 @@
   <section class="page" id="p-flow" hidden>
     <div class="hd">
       <h2 data-k="flow_h">AI는&nbsp;제안, 계산은&nbsp;코드, 결정은&nbsp;사람</h2>
-      <p class="key"><span class="k-ai" data-k="key_ai">공은 AI</span><span class="k-code" data-k="key_code">상자는 코드</span><span class="k-man" data-k="key_man">인형은 사람</span></p>
     </div>
     <div class="bd">
+      <div class="sits" role="group" data-al="pick"></div>
       <div class="deck" id="flowdeck"></div>
-      <div class="pager"><button type="button" class="arr prev" data-go="-1" data-al="prev"></button><span id="flowpos"></span><button type="button" class="arr" data-go="1" data-al="next"></button></div>
+      <div class="pager"><button type="button" class="arr prev" data-go="-1" data-al="prev"></button><span id="flowpos"></span><button type="button" class="arr named" data-go="1"><span id="flownext"></span></button></div>
     </div>
   </section>
 
@@ -125,10 +135,10 @@
   <div class="sheet-in" id="sheet_in"></div>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="model.js?v=1"></script>
-<script src="scene.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script id="three" async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.dataset.failed=1"></script>
+<script src="model.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script>
 /* ============ visit beacon (GAS relay, shared across sites) ============ */
 (function(){

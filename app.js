@@ -8,12 +8,12 @@ var EN = {
   award: "Hackathon gold, 1st of 23 teams",
   nogl: "The 3D view could not open here. The numbers still work.",
   try_h: "Run a worn battery less, <br>keep more",
-  try_p: "Bidding for a Jeju virtual power plant, with failure risk priced in.",
+  try_p: "Jeju power bids with failure risk priced in.",
   s_g: "Power sales", s_r: "Expected damage", s_n: "What is left",
-  sl_p0: "Failure risk", sl_smp: "Power price", sl_temp: "Outside temp",
-  b_why: "Why it matters", b_eq: "See the math", b_play: "Replay demo",
+  c_full: "Always 100%", sl_p0: "Failure risk", sl_smp: "Power price", sl_temp: "Outside temp",
+  b_why: "Why it matters", b_eq: "See the math",
+  l_g: "Kept", l_r: "Damage", l_x: "Extra over 100%", l_u: "Block = ₩100k",
   flow_h: "AI proposes, code&nbsp;computes, a&nbsp;person&nbsp;decides",
-  key_ai: "Ball: AI", key_code: "Box: code", key_man: "Figure: person",
   roles_h: "I led the team and designed the system",
   mine_h: "What I designed",
   mine_1: "The architecture: data flow, checks and retry gate",
@@ -38,23 +38,36 @@ var EN = {
 /* words written by script */
 var W = {
   ko: {
-    al: { prev: "이전", next: "다음", close: "닫기", tabs: "보기" }, rec: "추천", stop: "정지", fail: "이 출력의 고장확률", unit: "한 칸 10만원", plan: "제 설계", build: "팀원 구현",
-    demo: ["튼튼한 배터리는 100%가 가장 많이 남습니다.", "지치면 100%는 고장 비용이 수익을 삼킵니다.", "그래서 70%로 낮춰 입찰합니다."],
-    best: function (r) { return "지금은 " + r + "%로 돌릴 때 가장 많이 남습니다."; },
+    al: { prev: "이전", next: "다음", close: "닫기", tabs: "보기", pick: "상황 고르기" }, rec: "추천", stop: "정지", fail: function (r) { return r + "% 출력의 고장확률"; }, plan: "제 설계", build: "팀원 구현",
+    sit: ["평소", "폭염", "지친 배터리", "고장 직전"], tune: "직접 조절", tuned: "결과 보기",
+    cond: function (t, p, f) { return t + "℃, " + p + "원/kWh, 기준 고장확률 " + f + "%"; },
+    best: function (r) { return "이럴 때는 " + r + "%로 돌려야 가장 많이 남습니다."; },
+    gain: function (r, d) { return r + "%면 100%보다 " + d + " 더 남습니다."; },
     less: function (s, r, d) { return s + "%는 " + r + "%보다 " + d + " 덜 남습니다."; },
     loss: function (s) { return s + "%로 돌리면 번 돈보다 고장 비용이 큽니다."; },
-    who: { code: "코드", ai: "AI", man: "사람" },
+    who: { code: "코드 (상자)", ai: "AI (공)", man: "사람 (인형)" },
     st: ["데이터 수집", "고장확률", "출력 제안", "손익 계산", "교차 검토", "재계산 대조", "재시도 게이트", "사람 승인"],
     flow: [
-      ["데이터를 자동으로 모읍니다", "전력 가격(SMP), 제주 날씨(기온·하늘상태·풍속), 배터리 센서 값(온도·전압·C-rate)을 가져옵니다."],
-      ["고장확률을 냅니다", "온도·진동·전류·압력을 0.35, 0.35, 0.15, 0.15로 더해 계산합니다. 심각한 신호가 하나라도 있으면 최소 0.75로 올립니다."],
-      ["검토할 출력을 제안합니다", "LLM이 살펴볼 만한 출력 비율을 고릅니다. 숫자는 직접 계산하지 않고 다음 단계로 넘깁니다."],
-      ["후보마다 손익을 계산합니다", "판매 수익에서 고장 비용을 뺀 순이익을 코드가 직접 냅니다. 체험 탭의 계산이 바로 이 단계입니다."],
-      ["두 AI가 따로 검토합니다", "안전 담당은 정비기록, 고장 신호, 운전환경, 시나리오 순으로 봅니다. 재무 담당은 이미 계산된 숫자만 인용합니다."],
-      ["처음부터 다시 계산해 맞춰 봅니다", "같은 공식으로 따로 계산해 1원 넘게 어긋나면 반려합니다. 응답 형식, 물리적 타당성, 후보 다양성도 함께 확인합니다."],
-      ["다시 묻는 건 한 번뿐입니다", "반려되면 AI가 한 번 더 제안합니다. 그래도 통과하지 못하면 그대로 사람에게 넘깁니다. AI 검증도 완벽하지 않다고 보고 정한 한도입니다."],
-      ["운영자가 승인합니다", "Slack 카드로 A, B, C 시나리오를 받아 한 번 눌러 승인합니다. 결과는 Google Sheets에 자동으로 기록됩니다."]
+      ["데이터를 자동으로 모읍니다", "15분마다, 입찰 마감 5분 전에 돌아갑니다. 하늘상태와 풍속도 가져옵니다. 센서 값은 시연용 자료였습니다."],
+      ["고장확률을 냅니다", "온도, 진동, 전류, 압력을 0.35, 0.35, 0.15, 0.15로 더합니다. 심각한 신호가 하나라도 있으면 최소 0.75로 올립니다."],
+      ["검토할 출력을 제안합니다", "LLM이 성향이 다른 두 비율을 고릅니다. 돈 계산은 시키지 않습니다."],
+      ["후보마다 손익을 계산합니다", "수익에서 고장 비용을 뺀 순이익을 코드가 냅니다. 체험 탭과 같은 공식입니다."],
+      ["두 AI가 따로 검토합니다", "안전 담당은 정비기록을 가장 먼저 봅니다. 재무 담당은 이미 계산된 숫자만 인용합니다."],
+      ["처음부터 다시 계산해 맞춰 봅니다", "1원 넘게 어긋나면 반려합니다. 응답 형식, 물리적 타당성, 후보 간격(15%p 이상)도 확인합니다."],
+      ["다시 묻는 건 한 번뿐입니다", "그래도 막히면 반려 표시를 단 채 사람에게 넘깁니다. AI 검증도 완벽하지 않다고 보고 정한 한도입니다."],
+      ["운영자가 승인합니다", "Slack에 이렇게 도착합니다. 하나를 눌러 승인해 보세요."]
     ],
+    f: { live: "공식으로 지금 계산한 값", ex: "AI 답변 예시", exn: "AI 답변 예시, 숫자는 계산한 값", real: "해커톤 시연 영상의 실제 AI 답변", realin: "해커톤 시연 영상의 기온·가격, 고장확률은 영상 속 금액에서 거꾸로 구한 값", realout: "해커톤 시연 영상의 결과", fixed: "체험 탭은 비교하기 쉽게 100, 70, 40%로 고정했습니다.", inp: "이 상황의 입력값", log: "실제로는 누른 선택이 Google Sheets에 기록됩니다.",
+      smp: "전력 가격(SMP)", temp: "제주 기온", sens: "배터리 센서", sensv: "온도, 진동, 전류, 압력", p0: "기준 고장확률", lvl: "위험 등급", lv: ["낮음", "보통", "높음", "심각"],
+      bold: "공격적인 안", safe: "보수적인 안", stop: "정지, 늘 함께 검토",
+      out: "출력", g: "판매 수익", r: "고장 비용", n: "남는 돈", a1: "첫 계산", a2: "다시 계산", df: "차이",
+      sr: "안전 담당", fr: "재무 담당", ok: "승인", no: "반려",
+      srReal: "부품 교체 대기와 이상 소음 발생", frReal: "비율별 양수 순이익 확인됨",
+      srOk: function (a) { return "제시된 출력에서 운전 가능. 가장 높은 " + a + "%도 위험 신호 없음"; }, srNo: function (l) { return l + " 출력 제한 필요. 고장확률이 높음"; },
+      frOk: function (a, n) { return a + "% 안 순이익 " + n + ", 리스크 비율 " ; }, frNo: "모든 안이 손실이거나 리스크 비율 30% 이상",
+      rd: function (i) { return i + "회차"; }, unk: "제안 내용은 영상에 없음", pass: "재시도 없이 사람에게 넘깁니다.", pass2: "두 번째 제안이 통과해 사람에게 넘깁니다.", fail2: "두 번 모두 막혀, 반려 표시를 단 채 사람에게 넘깁니다.",
+      msg: "입찰 시나리오 1차 제안", st: function (v, i, l) { return "검증 " + v + " (검토 " + i + "회차), 위험 등급 " + l; }, pf: "고장확률", plan: function (a) { return a + "% 안"; },
+      done: function (a) { return "“" + a + "% 안”을 선택하셨습니다."; }, demo85: "시연에서도 85% 안을 눌렀습니다.", topPick: "후보 중 가장 많이 남는 안입니다.", lessPick: function (d) { return "가장 많이 남는 안보다 " + d + " 적습니다."; }, first: "처음부터" },
     next: [
       ["“5도 더 오르면?” 하고 묻기", function (a, b) { return "지금은 슬라이더로 바꾸지만, 말로 물으면 바로 다시 계산하는 구조로 넓힐 수 있습니다. 바깥 기온이 " + a.t + "℃에서 " + b.t + "℃가 되면 100% 출력의 고장확률은 " + pct(a.f) + "에서 " + pct(b.f) + "로 오릅니다."; }],
       ["고장 예측 모델 갈아 끼우기", "지금 배수 함수는 70% 출력의 고장확률이 정격의 약 11%라는 가정 하나로 만든 근사식입니다. 따로 떼어 둔 부품이라 실측 열화모델이나 딥러닝 모델로 바꿔 비교할 수 있습니다."],
@@ -70,23 +83,36 @@ var W = {
     eq_rule: function (a, b) { return "실제 워크플로우는 고장 비용이 수익의 " + a + "%를 넘으면 “질 낮은 순이익”으로, 후보 사이 간격이 " + b + "%p보다 좁으면 “다양성 부족”으로 반려합니다."; }
   },
   en: {
-    al: { prev: "Previous", next: "Next", close: "Close", tabs: "Views" }, rec: "Best", stop: "Stop", fail: "Failure chance", unit: "One block is ₩100k", plan: "My design", build: "Teammates’ build",
-    demo: ["Healthy battery: 100% leaves the most.", "Worn out: damage eats what 100% earns.", "So the bid drops to 70%."],
-    best: function (r) { return "Right now, " + r + "% output leaves the most."; },
+    al: { prev: "Previous", next: "Next", close: "Close", tabs: "Views", pick: "Choose a situation" }, rec: "Best", stop: "Stop", fail: function (r) { return "Failure at " + r + "%"; }, plan: "My design", build: "Teammates’ build",
+    sit: ["Normal", "Heat", "Worn", "Failing"], tune: "Adjust it", tuned: "See result",
+    cond: function (t, p, f) { return t + "℃, ₩" + p + "/kWh, base failure risk " + f + "%"; },
+    best: function (r) { return "Here, " + r + "% output leaves the most."; },
+    gain: function (r, d) { return r + "% keeps " + d + " more than 100%."; },
     less: function (s, r, d) { return s + "% leaves " + d + " less than " + r + "%."; },
     loss: function (s) { return "At " + s + "%, damage costs more than sales."; },
-    who: { code: "Code", ai: "AI", man: "Person" },
+    who: { code: "Code (box)", ai: "AI (ball)", man: "Person (figure)" },
     st: ["Collect data", "Failure risk", "Propose", "Profit math", "Two reviews", "Recalculate", "Retry gate", "Approve"],
     flow: [
-      ["Data arrives on its own", "The power price (SMP), Jeju weather (temperature, sky, wind) and battery sensors (temperature, voltage, C-rate)."],
-      ["Failure risk is scored", "Temperature, vibration, current and pressure are weighted 0.35, 0.35, 0.15 and 0.15. A single critical signal lifts the result to at least 0.75."],
-      ["An LLM suggests output levels", "It picks which output ratios deserve a look. It never does the arithmetic; that belongs to the next step."],
-      ["Code works out each profit", "Sales minus expected damage, for every candidate. This is the same calculation as the Try it tab."],
-      ["Two AIs review separately", "The safety reviewer weighs maintenance records, then failure signals, operating conditions and the scenario. The finance reviewer may only quote numbers already computed."],
-      ["Everything is recalculated", "The same formula runs again independently. A gap of more than 1 won is rejected. Response format, physical limits and variety of candidates are checked too."],
-      ["Only one retry", "After a rejection the AI proposes once more. If that fails as well, the case goes to a person as it stands, because AI checking is not perfect either."],
-      ["An operator approves", "Scenarios A, B and C arrive as a Slack card. One click approves, and the choice is logged to Google Sheets."]
+      ["Data arrives on its own", "Runs every 15 minutes, five minutes before the bid closes. Sky and wind come in too. Sensor values were demo data."],
+      ["Failure risk is scored", "Temperature, vibration, current and pressure, weighted 0.35, 0.35, 0.15 and 0.15. One critical signal lifts it to at least 0.75."],
+      ["An LLM suggests output levels", "It picks two ratios with different appetites for risk. It is not asked to work out the money."],
+      ["Code works out each profit", "Sales minus expected damage, computed by code. Same formula as the Try it tab."],
+      ["Two AIs review separately", "Safety reads the maintenance records first. Finance may only quote numbers already computed."],
+      ["Everything is recalculated", "A gap over 1 won is rejected. Response format, physical limits and spacing (15 points or more) are checked too."],
+      ["Only one retry", "If the second try fails as well, it goes to a person marked as rejected. AI checking is not perfect either."],
+      ["An operator approves", "This arrives in Slack. Press one to approve it."]
     ],
+    f: { live: "Computed now with the formula", ex: "Example AI reply", exn: "Example AI reply, with computed numbers", real: "Actual AI reply in the demo, translated", realin: "Temperature and price from the hackathon demo; the failure chance is worked back from the amounts shown there", realout: "What happened in the hackathon demo", fixed: "The Try it tab keeps 100, 70 and 40% fixed for comparison.", inp: "Inputs for this situation", log: "In the real system the choice is logged to Google Sheets.",
+      smp: "Power price (SMP)", temp: "Jeju temperature", sens: "Sensors", sensv: "Heat, vibration, current, pressure", p0: "Base failure risk", lvl: "Risk level", lv: ["Low", "Medium", "High", "Critical"],
+      bold: "The bold option", safe: "The cautious option", stop: "Stop, always on the list",
+      out: "Output", g: "Sales", r: "Damage", n: "Left", a1: "First", a2: "Again", df: "Gap",
+      sr: "Safety", fr: "Finance", ok: "Approve", no: "Reject",
+      srReal: "Part awaiting replacement, abnormal noise", frReal: "Positive net profit confirmed at each ratio",
+      srOk: function (a) { return "Safe to run. No warning signs even at " + a + "%"; }, srNo: function (l) { return "Limit " + l + ". Failure chance is too high"; },
+      frOk: function (a, n) { return a + "% nets " + n + ", risk ratio "; }, frNo: "Every option loses money or has a risk ratio of 30% or more",
+      rd: function (i) { return "Round " + i; }, unk: "Proposal not shown in the video", pass: "Goes to a person with no retry.", pass2: "The second proposal passes and goes to a person.", fail2: "Rejected twice, so it goes to a person marked as rejected.",
+      msg: "First proposal", st: function (v, i, l) { return "Check: " + v + " (round " + i + "), risk level " + l; }, pf: "Failure", plan: function (a) { return a + "%"; },
+      done: function (a) { return "You chose " + a + "%."; }, demo85: "The demo chose 85% too.", topPick: "It leaves the most of these options.", lessPick: function (d) { return "That is " + d + " less than the best option."; }, first: "Start over" },
     next: [
       ["Ask “what if it gets 5 degrees hotter?”", function (a, b) { return "Today you move sliders. The design extends to plain questions with an instant recalculation. Going from " + a.t + "℃ to " + b.t + "℃ outside raises the failure chance at 100% output from " + pct(a.f) + " to " + pct(b.f) + "."; }],
       ["Swap the failure model", "Today’s multiplier is an approximation from one assumption: failure probability at 70% output is about 11% of that at full power. It is a separate part, so a measured degradation model or a deep-learning one can take its place and be compared."],
@@ -120,8 +146,10 @@ function short(n) { var a = Math.round(n), s = a < 0 ? "−" : ""; a = Math.abs(
 
 /* ============ state ============ */
 var elP0 = $("s_p0"), elSmp = $("s_smp"), elTemp = $("s_temp"), view = $("view"), over = $("over"), app = $("app");
-var tab = "try", pick = null, D, best, COLS, scene = null, flowAt = 0, nextAt = 0, tour = null, tourAt = -1, hotter = false;
-var tags = { col: [], stn: [], tier: [] }, fail, unit;
+/* temp ℃, price won/kWh, base failure %. "normal" is the evidence viewer's sample input, "worn" the run in the demo video. */
+var SITS = [[31.4, 142, 4.1], [37, 142, 5.2], [29, 156.99, 24], [33, 142, 60]], REAL = 2;
+var tab = "try", pick = null, D, best, COLS, scene = null, flowAt = 0, nextAt = 0, sit = REAL, intro = 0, hotter = false, S = null, chosen = -1;
+var tags = { col: [], stn: [], tier: [] }, fail;
 
 function el(tag, cls, parent) { var o = document.createElement(tag); if (cls) o.className = cls; parent.appendChild(o); return o; }
 function at(o, x, y) { o.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; }
@@ -129,19 +157,26 @@ function calc() { D = VG.compute(hotter ? parseFloat(elTemp.value) + 5 : elTemp.
 function selected() { return pick === null ? COLS.indexOf(best) : pick; }
 function glue(s) { return s.replace(/%(?=[가-힣])/g, "%\u2060"); }                // keep the particle with its percent sign
 function P(r) { return Math.round(r * 100); }
+function amt(n) { var a = Math.round(n), s = a < 0 ? "−" : ""; return s + Math.abs(a).toLocaleString(loc()); }
 
 function renderTry() {
   calc();
   var sel = selected(), s = COLS[sel], t = T(), b = COLS.indexOf(best);
   $("v_p0").textContent = parseFloat(elP0.value).toFixed(1) + "%"; $("v_temp").textContent = parseFloat(elTemp.value).toFixed(1) + "℃"; $("v_smp").textContent = lang === "en" ? "₩" + elSmp.value + "/kWh" : elSmp.value + "원/kWh";
-  $("o_g").textContent = won(s.gross); $("o_r").textContent = (Math.round(s.riskCost) > 0 ? "−" : "") + won(s.riskCost); $("o_n").textContent = won(s.net); $("o_n").classList.toggle("neg", s.net < 0);
-  var say = tourAt >= 0 ? t.demo[tourAt] : sel === b ? t.best(P(best.ratio)) : s.net < 0 ? t.loss(P(s.ratio)) : t.less(P(s.ratio), P(best.ratio), short(best.net - s.net));
+  var full = D.scenarios[0];
+  $("cond").textContent = t.cond(num(elTemp.value, 1), num(elSmp.value, 0), num(elP0.value, 1));
+  var side = intro ? best : s;                                                 // the opening move only changes the model and the sentence
+  [[full, "a"], [side, "b"]].forEach(function (q) {
+    $("g_" + q[1]).textContent = won(q[0].gross); $("r_" + q[1]).textContent = (Math.round(q[0].riskCost) > 0 ? "−" : "") + won(q[0].riskCost); $("n_" + q[1]).textContent = won(q[0].net); $("n_" + q[1]).classList.toggle("neg", q[0].net < 0);
+  });
+  $("c_b").textContent = (side === best ? t.rec + " " : "") + (side.ratio ? P(side.ratio) + "%" : t.stop);
+  var say = sel !== b ? (s.net < 0 ? t.loss(P(s.ratio)) : t.less(P(s.ratio), P(best.ratio), short(best.net - s.net))) : best.ratio < 1 ? t.gain(P(best.ratio), short(best.net - full.net)) : t.best(100);
   say = glue(say); if ($("cap").textContent !== say) $("cap").textContent = say;
   COLS.forEach(function (c, i) {
     var o = tags.col[i], v = o.firstChild; o.classList.toggle("best", i === b); o.setAttribute("aria-pressed", i === sel);
     v.textContent = c.ratio ? short(c.net) : ""; v.classList.toggle("neg", c.net < 0); o.lastChild.textContent = c.ratio ? P(c.ratio) + "%" : t.stop;
   });
-  fail.innerHTML = (tab === "next" ? "<b>" + num(D.t, 1) + "℃</b><br>" : "") + t.fail + " <b>" + pct(s.adjFail) + "</b>"; fail.classList.toggle("hot", s.adjFail >= .1); unit.textContent = t.unit;
+  fail.innerHTML = (tab === "next" ? "<b>" + num(D.t, 1) + "℃</b><br>" : "") + t.fail(P(s.ratio)) + " <b>" + pct(s.adjFail) + "</b>"; fail.classList.toggle("hot", s.adjFail >= .1);
   if (scene) scene.setTry(COLS, sel, b);
 }
 
@@ -150,28 +185,83 @@ function place(v) {
   var i, o, q, w = view.clientWidth;
   if (v === "try") {
     for (i = 0; i < 4; i++) { q = scene.column(i); o = tags.col[i]; var top = Math.min(q.top[1], q.base[1] - 40) - 22; o.style.width = q.w.toFixed(0) + "px"; o.style.height = (q.base[1] - top + 24).toFixed(0) + "px"; at(o, q.top[0] - q.w / 2, top); o.lastChild.style.top = (q.base[1] - top - 11).toFixed(0) + "px"; }
-    q = scene.battery(); at(fail, Math.max(12, q[0] - fail.offsetWidth / 2), Math.max(0, q[1] - 16 - fail.offsetHeight)); at(unit, w < 700 ? 20 : 40, view.clientHeight - (w < 700 ? 26 : 60));
+    q = scene.battery(); at(fail, Math.max(12, q[0] - fail.offsetWidth / 2), Math.max(0, q[1] - 16 - fail.offsetHeight)); 
   } else if (v === "flow") {
-    for (i = 0; i < 8; i++) { q = scene.station(i); o = tags.stn[i]; at(o, Math.max(2, Math.min(w - o.offsetWidth - 2, q[0] - o.offsetWidth / 2)), q[1] - 22); }
+    for (i = 0; i < 8; i++) { q = scene.station(i); o = tags.stn[i]; at(o, Math.max(2, Math.min(w - o.offsetWidth - 2, q[0] - o.offsetWidth / 2)), q[1] - 22); o.style.visibility = q[2] ? "" : "hidden"; }
   } else if (v === "roles") {
     for (i = 0; i < 2; i++) { q = scene.tier(i); at(tags.tier[i], Math.max(14, q[0]), Math.min(view.clientHeight - 22, q[1] + 2)); }
   }
 }
 
-/* ============ decks ============ */
-function deck(box, list, who) {
-  box.textContent = "";
-  list.forEach(function (d, i) {
-    var o = el("div", "", box); if (who) { var w = el("p", "who k-" + who[i], o); w.textContent = T().who[who[i]]; if (NODE[i]) el("span", "", w).textContent = NODE[i]; }
-    el("h3", "", o).textContent = d[0]; el("p", "", o).textContent = glue(typeof d[1] === "function" ? d[1].apply(null, hotPair()) : d[1]);
+/* ============ one bid walked through the pipeline ============
+   Every amount and probability comes from VG.compute(). The proposed ratios and the reviewers' sentences are examples,
+   except in the "worn" situation, where they are what the AIs answered in the hackathon demo video.
+   Example verdicts follow the project's own limits: Slack marked a failure chance above 5% as dangerous,
+   finance needs one option that earns money with a risk ratio below 30%. */
+var DANGER = .05;
+function round(ratios, real) {
+  var list = VG.compute(elTemp.value, elSmp.value, elP0.value, ratios.concat(0)).scenarios, run = list.filter(function (s) { return s.ratio > 0; });
+  var hot = run.filter(function (s) { return s.adjFail > DANGER; }), good = run.filter(function (s) { return s.net >= 0 && s.riskRatio < VG.RISK_RATIO_THRESHOLD; }).sort(function (a, b) { return b.net - a.net; });
+  return { list: list, run: run, hot: hot, good: good, safety: !real && !hot.length, finance: good.length > 0, ok: !real && !hot.length && good.length > 0 };
+}
+function simulate() {
+  if (sit === REAL) { var q = round([.3, .85], true); S = { real: true, first: null, last: q, seen: q, tries: 2 }; }
+  else { var a = round([1, .7]), b = a.ok ? null : round([.7, .4]); S = { real: false, first: a, last: b || a, seen: a, tries: b ? 2 : 1 }; }
+  S.level = [.2, .5, .75].filter(function (x) { return D.p0 >= x; }).length;                 // PHM Engine grades
+}
+/* the second calculation, written out separately from compute() */
+function again(s) { return s.ratio * VG.RATED_KW * VG.DAILY_HOURS * parseFloat(elSmp.value) - Math.min(1, parseFloat(elP0.value) / 100 * VG.failMult(s.ratio) * VG.heatFactor(parseFloat(elTemp.value))) * VG.TOTAL_RISK_COST; }
+function marks() { if (!S) return null; if (flowAt < 4) return [2, 2, 2]; var q = flowAt >= 6 ? S.last : S.seen; return q.list.map(function (s) { return s.ratio && (S.real || s.adjFail > DANGER) ? 0 : 1; }); }
+
+function rows(list) { return '<dl class="kv">' + list.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd" + (r[2] ? ' class="' + r[2] + '"' : "") + ">" + r[1] + "</dd></div>"; }).join("") + "</dl>"; }
+function grid(head, list) { return '<table class="tb"><thead><tr>' + head.map(function (h) { return "<th scope=\"col\">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + list.map(function (r) { return "<tr>" + r.map(function (c, i) { return i ? "<td" + (/^−/.test(c) ? ' class="neg"' : "") + ">" + c + "</td>" : '<th scope="row">' + c + "</th>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>"; }
+function verdict(ok) { var f = T().f; return '<b class="' + (ok ? "yes" : "no") + '">' + (ok ? f.ok : f.no) + "</b>"; }
+function names(list) { return list.map(function (s) { return P(s.ratio) + "%"; }).join(", "); }
+function stepData(i) {
+  var f = T().f, q = S.seen, price = Math.round(elSmp.value * 100) / 100, hi = Math.max.apply(null, q.run.map(function (s) { return s.ratio; }));
+  if (i === 0) return [S.real ? f.realin : f.inp, rows([[f.smp, lang === "en" ? "₩" + price + "/kWh" : price + "원/kWh"], [f.temp, num(elTemp.value, 1) + "℃"], [f.sens, f.sensv]])];
+  if (i === 1) return [S.real ? f.realin : f.inp, rows([[f.p0, num(elP0.value, 1) + "%"], [f.lvl, f.lv[S.level]]])];
+  if (i === 2) return [S.real ? f.real : f.ex, rows(q.list.map(function (s) { return [s.ratio ? (s.ratio === hi ? f.bold : f.safe) : f.stop, P(s.ratio) + "%"]; })) + (S.real ? '<p class="src">' + f.fixed + "</p>" : "")];
+  if (i === 3) return [f.live, grid([f.out, f.g, f.r, f.n], q.list.map(function (s) { return [P(s.ratio) + "%", amt(s.gross), amt(s.riskCost), amt(s.net)]; }))];
+  if (i === 4) {
+    var g = q.good[0], a = S.real ? f.srReal : q.safety ? f.srOk(P(hi)) : f.srNo(names(q.hot)), b = S.real ? f.frReal : g ? f.frOk(P(g.ratio), won(g.net)) + pct(g.riskRatio) : f.frNo;
+    return [S.real ? f.real : f.exn, '<div class="rv"><p><span>' + f.sr + "</span>" + verdict(q.safety) + "<q>" + a + "</q></p><p><span>" + f.fr + "</span>" + verdict(q.finance) + "<q>" + b + "</q></p></div>"];
+  }
+  if (i === 5) return [f.live, grid([f.out, f.a1, f.a2, f.df], q.list.map(function (s) { var x = again(s); return [P(s.ratio) + "%", amt(s.net), amt(x), lang === "en" ? "₩" + amt(x - s.net) : amt(x - s.net) + "원"]; }))];
+  if (i === 6) {
+    var l = [[f.rd(1), (S.first ? names(S.first.run) : f.unk) + " " + verdict(S.first ? S.first.ok : false)]]; if (S.tries === 2) l.push([f.rd(2), names(S.last.run) + " " + verdict(S.last.ok)]);
+    return [S.real ? f.realout : f.ex, rows(l) + '<p class="end">' + (S.tries === 1 ? f.pass : S.last.ok ? f.pass2 : f.fail2) + "</p>"];
+  }
+  return ["", '<div class="msg"><p class="mt">[VPP Trade-Guard] ' + f.msg + "</p><p>" + f.st((S.last.ok ? f.ok : f.no), S.tries, f.lv[S.level]) + '</p><table class="tb"><thead><tr><th scope="col">' + f.out + '</th><th scope="col">' + f.pf + '</th><th scope="col">' + f.n + "</th></tr></thead><tbody>" +
+    S.last.list.map(function (s) { return '<tr><th scope="row">' + P(s.ratio) + "%</th><td>" + (s.adjFail * 100).toFixed(2) + "%</td><td" + (s.net < 0 ? ' class="neg"' : "") + ">" + won(s.net) + "</td></tr>"; }).join("") + '</tbody></table><div class="bt">' +
+    S.last.list.map(function (s, k) { return '<button type="button" data-k="' + k + '" class="' + (k === 0 ? "go" : s.ratio ? "" : "halt") + '" aria-pressed="' + (k === chosen) + '">' + f.plan(P(s.ratio)) + "</button>"; }).join("") + '</div><p class="rp" role="status">' + reply() + "</p></div>"];
+}
+function reply() {
+  var f = T().f; if (chosen < 0) return f.log; var l = S.last.list, c = l[chosen], top = Math.max.apply(null, l.map(function (s) { return s.net; }));
+  return "<b>" + f.done(P(c.ratio)) + "</b> " + (S.real && c.ratio === .85 ? f.demo85 : c.net === top ? f.topPick : f.lessPick(won(top - c.net)));
+}
+function fillFlow() {
+  simulate(); var box = $("flowdeck"), t = T(); box.textContent = "";
+  t.flow.forEach(function (d, i) {
+    var o = el("div", "", box), w = el("p", "who k-" + WHO[i], o), x = stepData(i); w.textContent = t.who[WHO[i]]; if (NODE[i]) el("span", "", w).textContent = NODE[i];
+    el("h3", "", o).textContent = d[0]; el("p", "tx", o).textContent = glue(d[1]);
+    var b = el("div", "dt", o); b.innerHTML = (x[0] ? '<p class="src">' + x[0] + "</p>" : "") + x[1];
   });
+  box.lastChild.querySelectorAll(".bt button").forEach(function (b, k) { b.addEventListener("click", function () { chosen = k; [].forEach.call(b.parentNode.children, function (o, n) { o.setAttribute("aria-pressed", n === k); }); box.lastChild.querySelector(".rp").innerHTML = reply(); }); });
+}
+
+/* ============ decks ============ */
+function deck(box, list) {
+  box.textContent = "";
+  list.forEach(function (d) { var o = el("div", "", box); el("h3", "", o).textContent = d[0]; el("p", "tx", o).textContent = glue(typeof d[1] === "function" ? d[1].apply(null, hotPair()) : d[1]); });
 }
 function hotPair() { var a = VG.compute(elTemp.value, elSmp.value, elP0.value), b = VG.compute(parseFloat(elTemp.value) + 5, elSmp.value, elP0.value); return [a, b].map(function (d) { return { t: num(d.t, 1), f: d.scenarios[0].adjFail }; }); }
 function mark(box, i) { [].forEach.call(box.children, function (o, k) { o.classList.toggle("on", k === i); o.setAttribute("aria-hidden", k !== i); }); }
 function goFlow(i) {
   flowAt = (i + 8) % 8; mark($("flowdeck"), flowAt); $("flowpos").textContent = (flowAt + 1) + " / 8";
+  $("flownext").textContent = flowAt === 7 ? T().f.first : T().st[flowAt + 1];
   tags.stn.forEach(function (o, k) { o.classList.toggle("on", k === flowAt); o.setAttribute("aria-pressed", k === flowAt); });
-  if (scene && tab === "flow") scene.setFlow(flowAt, "flow");
+  if (scene && tab === "flow") scene.setFlow(flowAt, "flow", marks(), S.tries === 2);
 }
 var hotTimer = 0;
 function goNext(i) {
@@ -186,7 +276,7 @@ function goNext(i) {
 /* ============ views and tabs ============ */
 var shown = "";
 function showView(v) {
-  tags.col.concat([fail, unit]).forEach(function (o) { o.hidden = v !== "try"; }); tags.stn.forEach(function (o) { o.hidden = v !== "flow"; }); tags.tier.forEach(function (o) { o.hidden = v !== "roles"; });
+  tags.col.concat([fail]).forEach(function (o) { o.hidden = v !== "try"; }); tags.stn.forEach(function (o) { o.hidden = v !== "flow"; }); tags.tier.forEach(function (o) { o.hidden = v !== "roles"; });
   if (!scene || shown === v) return; shown = v; view.classList.add("swap"); scene.show(v); requestAnimationFrame(function () { requestAnimationFrame(function () { view.classList.remove("swap"); }); });
 }
 var TABS = ["try", "flow", "roles", "next", "result"];
@@ -195,35 +285,25 @@ function openTab(name) {
   TABS.forEach(function (n) { $("p-" + n).hidden = n !== tab; });
   all("#tabs a").forEach(function (a) { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (tab !== "next") { showView(tab); size(); }
-  if (tab === "try") { pick = tour ? pick : null; renderTry(); if (tour) tourStep(); } else pauseTour();
-  if (tab === "flow") { goFlow(flowAt); playFlow(); } else clearTimeout(flowTimer);
+  if (tab === "try") { pick = intro ? pick : null; renderTry(); } else endIntro();
+  if (tab === "flow") { fillFlow(); goFlow(flowAt); }
   if (tab === "roles" && scene) scene.setFlow(0, "roles");
   if (tab === "next") { deck($("nextdeck"), T().next); goNext(nextAt); size(); }
 }
 window.addEventListener("hashchange", function () { openTab(location.hash.slice(1)); });
 
-/* ============ demonstration that plays by itself ============ */
-var flowTimer = 0, flowAuto = !reduce, tourTimer = 0, tourRaf = 0;
-function playFlow() { clearTimeout(flowTimer); if (!flowAuto) return; flowTimer = setTimeout(function () { if (!document.hidden) goFlow(flowAt + 1); playFlow(); }, 6500); }
-function stopFlow() { flowAuto = false; clearTimeout(flowTimer); }
+/* ============ opening move: "always 100%" for a moment, then the recommendation ============ */
+function startIntro() { if (reduce) return; pick = 3; intro = setTimeout(function () { intro = 0; pick = null; if (tab === "try") renderTry(); }, 2800); }
+function endIntro() { if (!intro) return; clearTimeout(intro); intro = 0; pick = null; }
 
-function slide(to, ms, then) {
-  var from = parseFloat(elP0.value), t0 = performance.now(); cancelAnimationFrame(tourRaf);
-  (function f(now) { var k = Math.min(1, Math.max(0, (now - t0) / ms)), e = k * k * (3 - 2 * k); elP0.value = (from + (to - from) * e).toFixed(1); renderTry(); if (k < 1) tourRaf = requestAnimationFrame(f); else then(); })(t0);
-}
-function wait(ms, fn) { clearTimeout(tourTimer); tourTimer = setTimeout(function () { if (tour) fn(); }, ms); }
-function tourStep() {                                                        // healthy → worn → bid lowered → healthy
-  if (tourAt <= 0) { tourAt = 0; pick = 3; renderTry(); wait(3000, function () { tourAt = 1; slide(15, 2800, function () { wait(2600, function () { tourAt = 2; tourStep(); }); }); }); }
-  else if (tourAt === 1) { slide(15, 1600, function () { wait(2000, function () { tourAt = 2; tourStep(); }); }); }
-  else { pick = null; renderTry(); wait(4600, function () { tourAt = 0; pick = 3; slide(4.1, 1500, tourStep); }); }
-}
-function pauseTour() { clearTimeout(tourTimer); cancelAnimationFrame(tourRaf); }
-function startTour() { elP0.value = 4.1; elSmp.value = 142; elTemp.value = 31.4; tour = true; tourAt = 0; if (reduce) { tour = null; tourAt = -1; elP0.value = 15; pick = null; renderTry(); return; } $("b_play").style.visibility = "hidden"; tourStep(); }
-function stopTour() { if (!tour) return; tour = null; tourAt = -1; pauseTour(); $("b_play").style.visibility = ""; renderTry(); }
+/* ============ situations ============ */
+function setSit(i) { endIntro(); sit = i; pick = null; chosen = -1; var q = SITS[i]; elTemp.value = q[0]; elSmp.value = q[1]; elP0.value = q[2]; paintSit(); renderTry(); if (tab === "flow") { fillFlow(); goFlow(flowAt); } }
+function paintSit() { all(".sits button").forEach(function (b) { var i = +b.dataset.i; b.textContent = T().sit[i]; b.classList.toggle("on", i === sit); b.setAttribute("aria-pressed", i === sit); }); }
+function tune(on) { $("p-try").classList.toggle("tuning", on); $("b_tune").textContent = on ? T().tuned : T().tune; $("b_tune").setAttribute("aria-expanded", on); size(); }
 
 /* ============ sheet: background and equations ============ */
 var sheet = $("sheet"), kind = "", mj = null;
-function openSheet(k) { stopTour(); kind = k; fillSheet(); if (!sheet.open) sheet.showModal(); $("sheet_in").scrollTop = 0; }
+function openSheet(k) { endIntro(); kind = k; fillSheet(); if (!sheet.open) sheet.showModal(); $("sheet_in").scrollTop = 0; }
 function fillSheet() {
   var t = T(), box = $("sheet_in"); if (mj && window.MathJax.typesetClear) window.MathJax.typesetClear([box]); box.classList.remove("wait");
   if (kind === "why") { $("sheet_h").textContent = t.why_h; box.innerHTML = t.why; return; }
@@ -258,7 +338,7 @@ function applyLang() {
   all("[data-al]").forEach(function (o) { o.setAttribute("aria-label", T().al[o.dataset.al]); });
   all(".langtog button").forEach(function (b) { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); });
   tags.stn.forEach(function (o, i) { o.textContent = T().st[i]; }); tags.tier[0].textContent = T().build; tags.tier[1].textContent = T().plan;
-  if (scene) scene.sign(T().rec); deck($("flowdeck"), T().flow, WHO); deck($("nextdeck"), T().next); mark($("flowdeck"), flowAt); mark($("nextdeck"), nextAt); renderTry(); size();
+  if (scene) scene.sign(T().rec); paintSit(); tune($("p-try").classList.contains("tuning")); fillFlow(); goFlow(flowAt); deck($("nextdeck"), T().next); mark($("nextdeck"), nextAt); renderTry(); size();
   if (sheet.open) fillSheet();
 }
 all(".langtog button").forEach(function (b) {
@@ -272,25 +352,33 @@ all(".langtog button").forEach(function (b) {
 
 /* ============ start ============ */
 function size() { if (scene) scene.size(view.clientWidth, view.clientHeight); }
-for (var i = 0; i < 4; i++) (function (i) { var o = el("button", "col", over); o.type = "button"; el("span", "v", o); el("span", "q", o); tags.col.push(o); o.addEventListener("click", function () { if (tab !== "try") return; stopTour(); pick = i; renderTry(); }); })(i);
-fail = el("p", "note", over); unit = el("p", "note", over);
-for (i = 0; i < 8; i++) (function (i) { var o = el("button", "stn", over); o.type = "button"; tags.stn.push(o); o.addEventListener("click", function () { if (tab !== "flow") return; stopFlow(); goFlow(i); }); })(i);
+for (var i = 0; i < 4; i++) (function (i) { var o = el("button", "col", over); o.type = "button"; el("span", "v", o); el("span", "q", o); tags.col.push(o); o.addEventListener("click", function () { if (tab !== "try") return; endIntro(); pick = i; renderTry(); }); })(i);
+fail = el("p", "note", over);
+for (i = 0; i < 8; i++) (function (i) { var o = el("button", "stn", over); o.type = "button"; tags.stn.push(o); o.addEventListener("click", function () { if (tab !== "flow") return; goFlow(i); }); })(i);
 for (i = 0; i < 2; i++) tags.tier.push(el("p", "tier", over));
 
 [elP0, elSmp, elTemp].forEach(function (o) {
-  o.addEventListener("pointerdown", stopTour); o.addEventListener("keydown", stopTour);
-  o.addEventListener("input", function () { stopTour(); pick = null; renderTry(); });
+  o.addEventListener("input", function () { endIntro(); if (o === elSmp || +elSmp.value % 1) elSmp.value = Math.round(elSmp.value); sit = -1; pick = null; chosen = -1; paintSit(); renderTry(); });
 });
-$("scene").addEventListener("pointerdown", function () { stopTour(); stopFlow(); });
+all(".sits").forEach(function (box) { SITS.forEach(function (q, i) { var b = el("button", "", box); b.type = "button"; b.dataset.i = i; b.addEventListener("click", function () { setSit(i); }); }); });
+$("b_tune").addEventListener("click", function () { endIntro(); renderTry(); tune(!$("p-try").classList.contains("tuning")); });
+$("scene").addEventListener("pointerdown", function () { endIntro(); if (tab === "try") renderTry(); });
 $("b_why").addEventListener("click", function () { openSheet("why"); }); $("b_eq").addEventListener("click", function () { openSheet("eq"); });
-$("b_play").addEventListener("click", startTour); $("sheet_x").addEventListener("click", function () { sheet.close(); });
+$("sheet_x").addEventListener("click", function () { sheet.close(); });
 sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); });
-all("#p-flow .arr").forEach(function (b) { b.addEventListener("click", function () { stopFlow(); goFlow(flowAt + +b.dataset.go); }); });
+all("#p-flow .arr").forEach(function (b) { b.addEventListener("click", function () { goFlow(flowAt + +b.dataset.go); }); });
 all("#p-next .arr").forEach(function (b) { b.addEventListener("click", function () { goNext(nextAt + +b.dataset.go); }); });
 
-try { if (!window.THREE) throw new Error("three.js missing"); scene = window.VGScene($("scene"), { reduce: reduce, onframe: place }); }
-catch (e) { console.error("3D", e); scene = null; view.classList.add("flat"); $("nogl").hidden = false; }
-applyLang(); startTour(); openTab(location.hash.slice(1));
+/* numbers first; the model joins when three.js has arrived */
+function flat(e) { console.error("3D", e); scene = null; view.classList.add("flat"); $("nogl").hidden = false; }
+function start3D() {
+  if (scene) return;
+  try { if (!window.THREE) throw new Error("three.js missing"); scene = window.VGScene($("scene"), { reduce: reduce, onframe: place }); } catch (e) { flat(e); return; }
+  scene.sign(T().rec); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { scene.sign(T().rec); });
+  view.classList.remove("wait3d"); shown = ""; size(); openTab(tab); if (!intro && tab === "try" && !touched) { startIntro(); renderTry(); }
+}
+var touched = false; ["pointerdown", "keydown"].forEach(function (n) { document.addEventListener(n, function () { touched = true; }, true); });
+setSit(REAL); applyLang(); openTab(location.hash.slice(1));
 if (window.ResizeObserver) new ResizeObserver(size).observe(view); else window.addEventListener("resize", size);
-document.addEventListener("visibilitychange", function () { if (document.hidden) pauseTour(); else if (tour && tab === "try") tourStep(); });
+if (window.THREE) start3D(); else { var three = $("three"); if (three.dataset.failed) flat(new Error("three.js did not load")); else { three.addEventListener("load", start3D); three.addEventListener("error", function () { flat(new Error("three.js did not load")); }); } }
 })();

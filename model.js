@@ -1,5 +1,5 @@
 /* The bidding arithmetic, ported unchanged from archive/2026-12/index.html (Trade-off Optimization Engine node).
-   Only difference: the three inputs arrive as arguments instead of being read from the sliders. */
+   Differences: the three inputs arrive as arguments instead of being read from the sliders, and the list of ratios can be passed in. */
 (function (root) {
 "use strict";
 var K_FAILURE = 7.34, REPAIR_COST = 2500000, PENALTY_COST = 1000000, TOTAL_RISK_COST = REPAIR_COST + PENALTY_COST;
@@ -9,10 +9,11 @@ var RATIOS = [1.0, 0.7, 0.4, 0];
 function heatFactor(t){ return 1 + Math.max(0, t-25) * 0.01; }
 function failMult(r){ return r<=0 ? 0 : Math.exp(K_FAILURE*(r-1)); }
 
-function compute(tempC, smpWon, p0Percent){
+/* ratios: optional. The try tab compares the fixed set; the process tab passes the ratios a proposal contained. */
+function compute(tempC, smpWon, p0Percent, ratios){
   var t = parseFloat(tempC), smp = parseFloat(smpWon), p0 = parseFloat(p0Percent)/100;
   var h = heatFactor(t);
-  var scenarios = RATIOS.map(function(r){
+  var scenarios = (ratios || RATIOS).map(function(r){
     var kw = RATED_KW*r;
     var gross = kw*DAILY_HOURS*smp;
     var adjFail = Math.min(1, p0*failMult(r)*h);

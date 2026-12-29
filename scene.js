@@ -45,11 +45,11 @@ window.VGScene = function (canvas, opt) {
     var g = G.try;
     put(g, rbox(6.9, .34, 3.5, .08), C.land, 0, -.19, -2.62);
     put(g, new THREE.CylinderGeometry(.55, 2.1, .95, 40), C.hill, 1.15, .44, -3.05, false);
-    var slab = rbox(1, 1, 1, .045), greenM = mat(C.green), brickM = mat(C.brick), i, k;
+    var slab = rbox(1, 1, 1, .045), greenM = mat(C.green), gainM = mat("#93B84E"), brickM = mat(C.brick), i, k;
     PX.forEach(function (x) {
-      var s = { x: x, g: 0, r: 0, z: 0, green: [], red: [], hang: [], plate: null, grp: new THREE.Group() }; g.add(s.grp); s.grp.position.x = x;
+      var s = { x: x, g: 0, r: 0, z: 0, green: [], gain: [], red: [], from: 0, hang: [], plate: null, grp: new THREE.Group() }; g.add(s.grp); s.grp.position.x = x;
       s.plate = put(s.grp, rbox(1.44, PLATE, 1.34, .07), mat(C.stone), 0, -PLATE / 2, 0);
-      for (i = 0; i < 11; i++) { s.green.push(put(s.grp, slab, greenM)); s.red.push(put(s.grp, slab, brickM)); }
+      for (i = 0; i < 11; i++) { s.green.push(put(s.grp, slab, greenM)); s.red.push(put(s.grp, slab, brickM)); s.gain.push(put(s.grp, slab, gainM)); }
       for (i = 0; i <= DROP; i++) s.hang.push(put(s.grp, slab, brickM));
       stacks.push(s);
     });
@@ -85,7 +85,8 @@ window.VGScene = function (canvas, opt) {
     var net = s.g - s.r, keep = Math.max(0, net), loss = Math.max(0, -net), lift = .15 * Math.min(1, keep / U), i;
     s.lift = lift; s.top = s.g / U * UH + lift;
     for (i = 0; i < 11; i++) {
-      span(s.green[i], i * U, Math.min((i + 1) * U, keep), 1.08, 0);
+      span(s.green[i], i * U, Math.min((i + 1) * U, keep, s.from), 1.08, 0);
+      span(s.gain[i], Math.max(i * U, Math.min(keep, s.from)), Math.min((i + 1) * U, keep), 1.08, 0);
       span(s.red[i], Math.max(i * U, keep), Math.min((i + 1) * U, s.g), 1.08, lift);
     }
     for (i = 0; i <= DROP; i++) {                                           // loss hangs below the plate; past two blocks it is drawn broken off
@@ -101,6 +102,7 @@ window.VGScene = function (canvas, opt) {
       s = stacks[i]; tgt = T.data ? T.data[i] : { gross: 0, riskCost: 0 };
       if (Math.abs(tgt.gross - s.g) < 40) s.g = tgt.gross; if (Math.abs(tgt.riskCost - s.r) < 40) s.r = tgt.riskCost;
       go(s, "g", tgt.gross, 9); go(s, "r", tgt.riskCost, 9); go(s, "z", i === T.sel ? .34 : 0, 9);
+      s.from = i === T.best && i < 3 ? Math.max(0, stacks[3].g - stacks[3].r) : 1e9;     // above this line = more than "always 100%"
       drawStack(s); s.grp.position.z = s.z; s.plate.material.color.copy(col(C.stone)).lerp(col("#39413B"), s.z / .34);
     }
     go(A, "plug", PX[T.sel], 8); go(A, "flagX", PX[T.best], 6); go(A, "flagY", stacks[T.best].top + (vh < 260 ? 1.25 : 1.02), 8);
@@ -120,7 +122,7 @@ window.VGScene = function (canvas, opt) {
   }
 
   /* ================= flow (and roles) ================= */
-  var ST = [], F = { step: 0, layout: "", links: new THREE.Group(), retry: new THREE.Group(), learn: new THREE.Group(), lines: new THREE.Group(), tok: { x: 0, z: 0, y: 0 }, mode: "flow", swap: 0, back: 0 };
+  var ST = [], F = { step: 0, camZ: 0, marks: null, layout: "", links: new THREE.Group(), retry: new THREE.Group(), learn: new THREE.Group(), lines: new THREE.Group(), tok: { x: 0, z: 0, y: 0 }, mode: "flow", swap: 0, back: 0 };
   (function () {
     var g = G.flow, cube = rbox(.9, .74, .9, .07), ball = new THREE.SphereGeometry(.44, 28, 20);
     g.add(F.links, F.retry, F.learn, F.lines);
@@ -153,7 +155,7 @@ window.VGScene = function (canvas, opt) {
     while (F.links.children.length) { F.links.children[0].geometry.dispose(); F.links.remove(F.links.children[0]); }
     var lm = mat("#B5C0AA"), am = mat(C.green), arrow = new THREE.CylinderGeometry(.21, .21, .06, 3);
     for (i = 0; i < 7; i++) { var a = ST[i], b = ST[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z), k = put(F.links, rbox(.3, .06, L, .02), lm, (a.x + b.x) / 2, -.16, (a.z + b.z) / 2, false); k.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); var w = put(F.links, arrow, am, k.position.x, -.12, k.position.z, false); w.rotation.y = k.rotation.y; }
-    dashes(F.retry, curve(ST[6], ST[2], tall ? 2.6 : 2.6, tall ? 2.1 : 0), C.brick);
+    dashes(F.retry, curve(ST[6], ST[2], tall ? 2.6 : 2.6, tall ? 1.6 : 0), C.brick);
     dashes(F.learn, curve(ST[7], ST[2], 3.4, 0), C.ochre);
     F.sheet.scale.set(dx * (n - 1) + 2.1, 1, dz * (8 / n - 1) + 2.2);
     F.tok.x = ST[F.step].x; F.tok.z = ST[F.step].z;
@@ -173,7 +175,7 @@ window.VGScene = function (canvas, opt) {
       if (q > 0) { sx = p.x; sz = p.z + .34 * (1 - Math.min(1, q * 6)); sy = Math.max(s.up, p.y); }
     }
     F.slip.position.set(sx, sy, sz);
-    F.cards.forEach(function (c, k) { c.visible = F.step >= 2 || k === 1; c.position.x = F.step >= 2 ? (k - 1) * .4 : 0; });
+    F.cards.forEach(function (c, k) { c.children[1].material.color.copy(!F.marks || F.marks[k] === 2 ? c.userData.c || (c.userData.c = col(C.ochre)) : col(F.marks[k] ? C.green : C.brick)); c.visible = F.step >= 2 || k === 1; c.position.x = F.step >= 2 ? (k - 1) * .4 : 0; });
     var mod = ST[3].mod, live = false;
     if (F.mode === "swap" && !reduce) { live = true; var w = (time % 3) / 3, e = w < .3 ? 0 : w < .5 ? (w - .3) / .2 : w < .6 ? 1 : w < .8 ? 1 - (w - .6) / .2 : 0; mod.position.y = .87 + e * .7; var kind = Math.floor(time / 3 + .45) % 3; if (kind !== F.swap) { F.swap = kind; mod.geometry = MODS[kind]; mod.userData.c = col(["#7FA98A", "#5E7E98", "#C9A24F"][kind]); ST[3].fresh = 1; } R.shadowMap.needsUpdate = true; }
     else if (F.swap || mod.position.y !== .87) { F.swap = 0; mod.geometry = MODS[0]; mod.userData.c = col("#7FA98A"); mod.position.y = .87; ST[3].fresh = 1; moving = true; }
@@ -198,11 +200,16 @@ window.VGScene = function (canvas, opt) {
 
   /* ================= camera ================= */
   var view = "", vw = 1, vh = 1, yaw = 0, yawT = 0, look = new THREE.Vector3(), dist = 20, V = new THREE.Vector3(), dirty = true;
+  function win() {                                                          // on a phone the camera shows the rows around the current step
+    var k = vw >= 700 || vh / vw > 1.12 ? 4 : vh / vw > .92 ? 3 : vh / vw > .6 ? 2 : 1, row = Math.floor(F.step / 2), a = Math.max(0, Math.min(4 - k, k === 3 ? row - 1 : row));
+    return { half: (k - 1) * 1.21 + .98, z: (a + (k - 1) / 2 - 1.5) * 2.42 };
+  }
   function frameSpec() {
-    if (view === "try") return { box: [-3.25, 3.25, -PLATE - UH * 2.9, UH * 10 + .6, -2.9, .9], el: .27, az: .16, pad: [12, 14, 8, 6] };
+    if (view === "try") return { box: [-3.25, 3.25, -PLATE - UH * 2.9, UH * 10 + .6, -2.9, .9], el: .27, az: .16, pad: [12, 14, 8, vw < 700 ? 28 : 60] };
     if (view === "result") return { box: [-3.4, 3.4, -.2, 2.9, -2.5, 2.5], el: .5, az: .3, pad: [14, 14, 10, 10] };
     var t = F.layout === "tall", X = t ? 2.45 : 4.7, Z = t ? 4.55 : 2.4;
     if (view === "roles") return { box: [-X, X, -.2, 4.7, -Z, Z], el: .4, az: .3, pad: [10, 10, 6, 6] };
+    if (t && F.mode === "flow") { var w = win(); return { box: [-2.6, 2.6, -.2, .9, F.camZ - w.half, F.camZ + w.half], el: .9, az: 0, pad: [8, 8, 8, 8] }; }
     return { box: [-X, X, -.2, .9, -Z, Z], el: t ? .9 : .74, az: 0, pad: [8, 8, 10, 10] };
   }
   function aim() {
@@ -231,6 +238,7 @@ window.VGScene = function (canvas, opt) {
     last = now; clock += dt;
     var y = near(yaw, yawT, dt, 10), turn = y !== yaw || dirty; yaw = y;
     var m = view === "try" ? stepTry(dt, clock) : view === "result" ? stepResult(dt) : stepFlow(dt, clock);
+    if (view === "flow" && F.layout === "tall" && F.mode === "flow") { var cz = near(F.camZ, win().z, dt, 5); if (cz !== F.camZ) { F.camZ = cz; turn = m = true; } }
     if (turn) aim(); dirty = false;
     R.render(scene, cam); opt.onframe(view);
     skip = m === "idle" && !turn; if (m || y !== yawT) wake();
@@ -254,10 +262,10 @@ window.VGScene = function (canvas, opt) {
       var c = T.tex.image, x = c.getContext("2d"); x.fillStyle = C.ochre; x.fillRect(0, 0, 256, 100); x.fillStyle = "#231A08"; x.font = "800 62px Pretendard, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 54); T.tex.needsUpdate = true; wake();
     },
     setTry: function (d, sel, best) { T.data = d; T.sel = sel; T.best = best; T.fail = d[sel].adjFail; T.ratio = d[sel].ratio; skip = 0; wake(); },
-    setFlow: function (step, mode) { F.step = step; F.mode = mode || "flow"; F.back = F.mode === "flow" && step === 6 ? 1 : 0; wake(); },
+    setFlow: function (step, mode, marks, again) { var was = F.mode; F.step = step; F.mode = mode || "flow"; F.marks = marks || null; if (was !== F.mode) dirty = true; F.back = F.mode === "flow" && step === 6 && again ? 1 : 0; wake(); },
     column: function (i) { var s = stacks[i], top = project(s.x, s.top + .12, s.z), base = project(s.x, -PLATE / 2, s.z + .68), l = project(s.x - .8, 0, s.z), r = project(s.x + .8, 0, s.z); return { top: top, base: base, w: r[0] - l[0] }; },
     battery: function () { return project(BX, 1.5, -2.1); },
-    station: function (i) { return project(ST[i].x, ST[i].up, ST[i].z + .66); },
+    station: function (i) { var p = project(ST[i].x, ST[i].up, ST[i].z + .66), t = F.layout === "tall" && F.mode === "flow"; p.push(!t || Math.abs(ST[i].z - win().z) <= win().half); return p; },
     tier: function (i) { return i ? project(-4.6, 3.6, 2.5) : project(-4.6, -.2, 2.5); },
     winner: function () { return project(0, .5 + 1.75 * W.rise + .75, .57); }
   };
