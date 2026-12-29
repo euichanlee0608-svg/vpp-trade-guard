@@ -57,7 +57,8 @@ var W = {
       ["다시 묻는 건 한 번뿐입니다", "그래도 막히면 반려 표시를 단 채 사람에게 넘깁니다. AI 검증도 완벽하지 않다고 보고 정한 한도입니다."],
       ["운영자가 승인합니다", "Slack에 이렇게 도착합니다. 하나를 눌러 승인해 보세요."]
     ],
-    f: { live: "공식으로 지금 계산한 값", ex: "AI 답변 예시", exn: "AI 답변 예시, 숫자는 계산한 값", real: "해커톤 시연 영상의 실제 AI 답변", realin: "해커톤 시연 영상의 기온·가격, 고장확률은 영상 속 금액에서 거꾸로 구한 값", realout: "해커톤 시연 영상의 결과", fixed: "체험 탭은 비교하기 쉽게 100, 70, 40%로 고정했습니다.", inp: "이 상황의 입력값", log: "실제로는 누른 선택이 Google Sheets에 기록됩니다.",
+    f: { live: "공식으로 지금 계산한 값", ex: "AI 답변 예시", exn: "AI 답변 예시, 숫자는 계산한 값", real: "해커톤 시연 영상의 실제 AI 답변", realin: "해커톤 시연 영상의 기온·가격, 고장확률은 영상 속 금액에서 거꾸로 구한 값", realout: "해커톤 시연 영상의 결과", why30: "30%를 낸 근거", said: "외기온이 35도 이상으로 설비 발열 부담이 크며, … 보수적으로 접근할 필요가 있습니다.", fact: "실제 기온은 29℃였습니다. AI도 틀릴 수 있어서 금액은 코드가 계산하게 했습니다.",
+      fixed: "체험 탭은 비교하기 쉽게 100, 70, 40%로 고정했습니다.", inp: "이 상황의 입력값", log: "실제로는 누른 선택이 Google Sheets에 기록됩니다.",
       smp: "전력 가격(SMP)", temp: "제주 기온", sens: "배터리 센서", sensv: "온도, 진동, 전류, 압력", p0: "기준 고장확률", lvl: "위험 등급", lv: ["낮음", "보통", "높음", "심각"],
       bold: "공격적인 안", safe: "보수적인 안", stop: "정지, 늘 함께 검토",
       out: "출력", g: "판매 수익", r: "고장 비용", n: "남는 돈", a1: "첫 계산", a2: "다시 계산", df: "차이",
@@ -102,7 +103,8 @@ var W = {
       ["Only one retry", "If the second try fails as well, it goes to a person marked as rejected. AI checking is not perfect either."],
       ["An operator approves", "This arrives in Slack. Press one to approve it."]
     ],
-    f: { live: "Computed now with the formula", ex: "Example AI reply", exn: "Example AI reply, with computed numbers", real: "Actual AI reply in the demo, translated", realin: "Temperature and price from the hackathon demo; the failure chance is worked back from the amounts shown there", realout: "What happened in the hackathon demo", fixed: "The Try it tab keeps 100, 70 and 40% fixed for comparison.", inp: "Inputs for this situation", log: "In the real system the choice is logged to Google Sheets.",
+    f: { live: "Computed now with the formula", ex: "Example AI reply", exn: "Example AI reply, with computed numbers", real: "Actual AI reply in the demo, translated", realin: "Temperature and price from the hackathon demo; the failure chance is worked back from the amounts shown there", realout: "What happened in the hackathon demo", why30: "Its reason for 30%", said: "Outside temperature is 35℃ or higher, so the heat load is heavy, … a conservative approach is needed.", fact: "It was actually 29℃. AI can get facts wrong, so code calculates the money.",
+      fixed: "The Try it tab keeps 100, 70 and 40% fixed for comparison.", inp: "Inputs for this situation", log: "In the real system the choice is logged to Google Sheets.",
       smp: "Power price (SMP)", temp: "Jeju temperature", sens: "Sensors", sensv: "Heat, vibration, current, pressure", p0: "Base failure risk", lvl: "Risk level", lv: ["Low", "Medium", "High", "Critical"],
       bold: "The bold option", safe: "The cautious option", stop: "Stop, always on the list",
       out: "Output", g: "Sales", r: "Damage", n: "Left", a1: "First", a2: "Again", df: "Gap",
@@ -221,8 +223,8 @@ function stepData(i) {
   var f = T().f, q = S.seen, price = Math.round(elSmp.value * 100) / 100, hi = Math.max.apply(null, q.run.map(function (s) { return s.ratio; }));
   if (i === 0) return [S.real ? f.realin : f.inp, rows([[f.smp, lang === "en" ? "₩" + price + "/kWh" : price + "원/kWh"], [f.temp, num(elTemp.value, 1) + "℃"], [f.sens, f.sensv]])];
   if (i === 1) return [S.real ? f.realin : f.inp, rows([[f.p0, num(elP0.value, 1) + "%"], [f.lvl, f.lv[S.level]]])];
-  if (i === 2) return [S.real ? f.real : f.ex, rows(q.list.map(function (s) { return [s.ratio ? (s.ratio === hi ? f.bold : f.safe) : f.stop, P(s.ratio) + "%"]; })) + (S.real ? '<p class="src">' + f.fixed + "</p>" : "")];
-  if (i === 3) return [f.live, grid([f.out, f.g, f.r, f.n], q.list.map(function (s) { return [P(s.ratio) + "%", amt(s.gross), amt(s.riskCost), amt(s.net)]; }))];
+  if (i === 2) return [S.real ? f.real : f.ex, rows(q.list.map(function (s) { return [s.ratio ? (s.ratio === hi ? f.bold : f.safe) : f.stop, P(s.ratio) + "%"]; })) + (S.real ? '<div class="rv"><p><span>' + f.why30 + "</span><q>" + f.said + '</q></p></div><p class="src">' + f.fact + "</p>" : "")];
+  if (i === 3) return [f.live, grid([f.out, f.g, f.r, f.n], q.list.map(function (s) { return [P(s.ratio) + "%", amt(s.gross), amt(s.riskCost), amt(s.net)]; })) + (S.real ? '<p class="src">' + f.fixed + "</p>" : "")];
   if (i === 4) {
     var g = q.good[0], a = S.real ? f.srReal : q.safety ? f.srOk(P(hi)) : f.srNo(names(q.hot)), b = S.real ? f.frReal : g ? f.frOk(P(g.ratio), won(g.net)) + pct(g.riskRatio) : f.frNo;
     return [S.real ? f.real : f.exn, '<div class="rv"><p><span>' + f.sr + "</span>" + verdict(q.safety) + "<q>" + a + "</q></p><p><span>" + f.fr + "</span>" + verdict(q.finance) + "<q>" + b + "</q></p></div>"];
