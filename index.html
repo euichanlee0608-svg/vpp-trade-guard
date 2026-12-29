@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VPP Trade-Guard | 고장 위험까지 계산하는 전력 입찰 시스템</title>
 <meta name="description" content="배터리를 100%로 돌리는 것이 늘 이득은 아닙니다. 전기 판 돈에서 예상 고장 비용을 빼고, 가장 많이 남는 출력을 추천하는 제주 가상발전소 입찰 시스템. 고려대 × Upstage 에너지AI 해커톤 금상(23팀 중 1위).">
-<meta name="theme-color" content="#E6EADF">
+<meta name="theme-color" content="#F3F3EA">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://euichanlee0608-svg.github.io/vpp-trade-guard/">
 <meta property="og:title" content="VPP Trade-Guard | 고장 위험까지 계산하는 전력 입찰 시스템">
@@ -19,70 +19,42 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="app" id="app" data-tab="try">
 
   <header class="bar">
-    <p class="brand"><b>VPP Trade-Guard</b><span data-k="award">에너지AI 해커톤 금상, 23팀 중 1위</span></p>
+    <p class="brand"><b>VPP Trade-Guard</b><span data-k="award">제주 전력 입찰, 해커톤 23팀 중 1위</span></p>
     <div class="langtog"><button type="button" data-lang="ko" lang="ko">KO</button><button type="button" data-lang="en" lang="en">EN</button></div>
   </header>
 
-  <div class="view wait3d" id="view">
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="over" id="over"></div>
-    <p class="legend"><span class="lg" data-k="l_g">남는 돈</span><span class="lx" data-k="l_x">100%보다 더 남는 돈</span><span class="lr" data-k="l_r">고장 비용</span><span data-k="l_u">한 칸 10만원</span></p>
-    <p class="nogl" id="nogl" data-k="nogl" hidden>3D 화면을 열지 못했습니다. 계산은 그대로 동작합니다.</p>
-  </div>
-
+  <main class="main">
   <section class="page" id="p-try">
-    <div class="hd">
-      <h1 data-k="try_h">지친 배터리는 <br>덜 돌려야 더 남습니다</h1>
-      <p data-k="try_p">고장 위험까지 계산하는 제주 가상발전소 입찰 시스템</p>
+    <h1 data-k="try_h">지친 배터리는 <br>덜 돌려야 더 남습니다</h1>
+    <div class="pic">
+      <p data-k="pic">하루에 남는 돈, 예상 고장 비용을 뺀 뒤</p>
+      <svg id="chart" role="img"></svg>
     </div>
-    <div class="bd">
-      <div class="sits" role="group" data-al="pick"></div>
-      <p class="cond" id="cond"></p>
+    <div class="say">
       <p class="cap" id="cap" aria-live="polite"></p>
-      <div class="swap">
-        <table class="sum" id="sum">
-          <thead><tr><td></td><th scope="col" data-k="c_full">늘 100%</th><th scope="col" id="c_b"></th></tr></thead>
-          <tbody>
-            <tr><th scope="row" data-k="s_g">판매 수익</th><td id="g_a"></td><td id="g_b"></td></tr>
-            <tr class="r"><th scope="row" data-k="s_r">예상 고장 비용</th><td id="r_a"></td><td id="r_b"></td></tr>
-            <tr class="n"><th scope="row" data-k="s_n">남는 돈</th><td id="n_a"></td><td id="n_b"></td></tr>
-          </tbody>
-        </table>
-        <div class="sliders" id="sliders">
-          <div class="sl"><label for="s_p0" data-k="sl_p0">기준 고장확률</label><input type="range" id="s_p0" min="1" max="60" step="0.1" value="24"><output id="v_p0"></output></div>
-          <div class="sl"><label for="s_smp" data-k="sl_smp">전력 가격</label><input type="range" id="s_smp" min="50" max="250" step="0.01" value="156.99"><output id="v_smp"></output></div>
-          <div class="sl"><label for="s_temp" data-k="sl_temp">바깥 기온</label><input type="range" id="s_temp" min="15" max="45" step="0.1" value="29"><output id="v_temp"></output></div>
-        </div>
-      </div>
-      <div class="links">
-        <button type="button" id="b_tune" aria-controls="sliders" aria-expanded="false"></button>
-        <button type="button" id="b_eq" data-k="b_eq">계산식 보기</button>
-        <button type="button" id="b_why" data-k="b_why">왜 필요했나</button>
-      </div>
+      <div class="sits" role="group" data-al="pick"></div>
+      <button type="button" class="more" id="b_more" data-k="more">직접 조절하고 계산식 보기</button>
     </div>
   </section>
 
   <section class="page" id="p-flow" hidden>
-    <div class="hd">
-      <h2 data-k="flow_h">AI는&nbsp;제안, 계산은&nbsp;코드, 결정은&nbsp;사람</h2>
-    </div>
-    <div class="bd">
-      <div class="sits" role="group" data-al="pick"></div>
-      <div class="deck" id="flowdeck"></div>
-      <div class="pager"><button type="button" class="arr prev" data-go="-1" data-al="prev"></button><span id="flowpos"></span><button type="button" class="arr named" data-go="1"><span id="flownext"></span></button></div>
-    </div>
+    <h2 data-k="flow_h">AI는&nbsp;제안, 계산은&nbsp;코드, 결정은&nbsp;사람</h2>
+    <div class="where"><select id="flowsit" data-al="pick"></select><span id="flowpos"></span></div>
+    <div class="steps" id="steps" role="group" data-al="steps"></div>
+    <div class="step" id="step"></div>
+    <div class="pager"><button type="button" class="arr prev" data-go="-1" data-al="prev"></button><button type="button" class="arr named" data-go="1"><span id="flownext"></span></button></div>
   </section>
 
   <section class="page" id="p-roles" hidden>
-    <div class="hd"><h2 data-k="roles_h">팀장으로 구조를 설계했습니다</h2></div>
-    <div class="bd roles">
-      <h3 data-k="mine_h">제가 설계한 것</h3>
+    <h2 data-k="roles_h">팀장으로 구조를 설계했습니다</h2>
+    <div class="roles">
+      <div><h3 data-k="mine_h">제가 설계한 것</h3>
       <ul>
         <li data-k="mine_1">전체 구조: 데이터 흐름, 검증 단계, 재시도 게이트</li>
         <li data-k="mine_2">주제 선정과 문제 정의: 제주 VPP의 약점 발굴</li>
@@ -90,55 +62,64 @@
         <li data-k="mine_4">AI 교차 검토, 재계산 대조, 재시도로 이어지는 검증 루프. <b>가장 많은 시간을 쓴 부분</b></li>
         <li data-k="mine_5">시나리오 근거 뷰어 화면 디자인</li>
         <li data-k="mine_6">총괄 진행과 발표</li>
-      </ul>
-      <h3 data-k="team_h">팀원이 만든 것</h3>
+      </ul></div>
+      <div><h3 data-k="team_h">팀원이 만든 것</h3>
       <ul>
         <li data-k="team_1">n8n 노드의 실제 구현</li>
         <li data-k="team_2">Slack 알림 화면 코드</li>
         <li data-k="team_3">외부 데이터 입력 파이프라인</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="page" id="p-next" hidden>
-    <div class="hd"><h2 data-k="next_h">이렇게 넓힐 수 있게 설계했습니다</h2></div>
-    <div class="bd">
-      <div class="deck" id="nextdeck"></div>
-      <div class="pager"><button type="button" class="arr prev" data-go="-1" data-al="prev"></button><span id="nextpos"></span><button type="button" class="arr" data-go="1" data-al="next"></button></div>
+      </ul></div>
     </div>
   </section>
 
   <section class="page" id="p-result" hidden>
-    <div class="hd"><h2 data-k="res_h">23팀 중 1위, 금상</h2><p data-k="res_p">고려대 × Upstage 에너지AI 해커톤</p></div>
-    <div class="bd">
+    <h2 data-k="res_h">23팀 중 1위, 금상</h2>
+    <p class="lead" data-k="res_p">고려대 × Upstage 에너지AI 해커톤</p>
+    <div class="res">
       <dl class="facts">
         <div><dt data-k="f1_t">팀</dt><dd data-k="f1_d">AI하르방, 3인</dd></div>
         <div><dt data-k="f2_t">전공</dt><dd data-k="f2_d">기계공학부, 전기전자공학부, 보건환경융합과학부</dd></div>
         <div><dt data-k="f3_t">제 역할</dt><dd data-k="f3_d">팀장, 시스템 아키텍처 설계</dd></div>
         <div><dt data-k="f4_t">쓴 도구</dt><dd>n8n, Upstage Solar LLM</dd></div>
       </dl>
-      <footer><a href="https://euichanlee0608-svg.github.io/workshop/" rel="noopener" data-k="ft_back">워크숍에서 더 보기 →</a></footer>
+      <div class="grow"><h3 data-k="next_h">이렇게 넓힐 수 있게 설계했습니다</h3><div id="nextlist"></div></div>
     </div>
+      <footer><a href="https://euichanlee0608-svg.github.io/workshop/" rel="noopener" data-k="ft_back">워크숍에서 더 보기 →</a></footer>
   </section>
+  </main>
 
   <nav class="tabs" id="tabs" data-al="tabs">
     <a href="#try" data-tab="try" data-k="t_try">체험</a>
     <a href="#flow" data-tab="flow" data-k="t_flow">과정</a>
     <a href="#roles" data-tab="roles" data-k="t_roles">역할</a>
-    <a href="#next" data-tab="next" data-k="t_next">확장</a>
     <a href="#result" data-tab="result" data-k="t_result">결과</a>
   </nav>
 </div>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet_h">
-  <div class="sheet-top"><h2 id="sheet_h"></h2><button type="button" id="sheet_x" data-al="close">&times;</button></div>
-  <div class="sheet-in" id="sheet_in"></div>
+<dialog class="sheet" id="sheet" aria-labelledby="b_more">
+  <div class="sheet-top"><div id="sheet_nav" role="group"><button type="button" data-kind="tune" data-k="b_tune">직접 조절</button><button type="button" data-kind="eq" data-k="b_eq">계산식</button><button type="button" data-kind="why" data-k="b_why">왜 필요했나</button></div><button type="button" id="sheet_x" data-al="close">&times;</button></div>
+  <div class="sheet-in" id="sheet_in">
+    <div id="tune">
+      <div class="sl"><label for="s_p0" data-k="sl_p0">기준 고장확률</label><input type="range" id="s_p0" min="1" max="60" step="0.1" value="24"><output id="v_p0"></output></div>
+      <div class="sl"><label for="s_smp" data-k="sl_smp">전력 가격</label><input type="range" id="s_smp" min="50" max="250" step="0.01" value="156.99"><output id="v_smp"></output></div>
+      <div class="sl"><label for="s_temp" data-k="sl_temp">바깥 기온</label><input type="range" id="s_temp" min="15" max="45" step="0.1" value="29"><output id="v_temp"></output></div>
+      <table class="sum">
+        <thead><tr><td></td><th scope="col" data-k="c_full">늘 100%</th><th scope="col" id="c_b"></th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-k="s_f">고장확률</th><td id="f_a"></td><td id="f_b"></td></tr>
+          <tr><th scope="row" data-k="s_g">판매 수익</th><td id="g_a"></td><td id="g_b"></td></tr>
+          <tr><th scope="row" data-k="s_r">예상 고장 비용</th><td id="r_a"></td><td id="r_b"></td></tr>
+          <tr class="n"><th scope="row" data-k="s_n">남는 돈</th><td id="n_a"></td><td id="n_b"></td></tr>
+        </tbody>
+      </table>
+      <p class="src" id="src_in"></p>
+    </div>
+    <div id="sheet_tx" hidden></div>
+  </div>
 </dialog>
 
-<script id="three" async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.dataset.failed=1"></script>
 <script src="model.js?v=2"></script>
-<script src="scene.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 /* ============ visit beacon (GAS relay, shared across sites) ============ */
 (function(){

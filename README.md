@@ -10,8 +10,8 @@ A bidding assistant for a virtual power plant that weighs equipment failure agai
 
 - Objective: net profit = sales revenue minus failure probability times risk cost
 - The LLM only proposes output ratios, deterministic code computes every number, two LLM reviewers and a rule-based recalculation must agree, and an operator approves
-- The 3D model on the first screen runs the project's own formula; repair and penalty costs are assumed values from the hackathon model
+- The bars on the first screen are drawn from the project's own formula; repair and penalty costs are assumed values from the hackathon model
 
-This repository holds the case-study page (static, three.js r128, no build step). Teammates built the n8n nodes, the Slack UI code and the data pipeline. The previous page is kept under [`archive/2026-12/`](https://euichanlee0608-svg.github.io/vpp-trade-guard/archive/2026-12/).
+This repository holds the case-study page (static, no libraries needed to draw it, no build step). Teammates built the n8n nodes, the Slack UI code and the data pipeline. The previous page is kept under [`archive/2026-12/`](https://euichanlee0608-svg.github.io/vpp-trade-guard/archive/2026-12/).
 
 More in the [Workshop](https://euichanlee0608-svg.github.io/workshop/).
